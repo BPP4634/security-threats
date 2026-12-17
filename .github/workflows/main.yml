@@ -1,4 +1,4 @@
-name: Scan code with Snyk
+name: Scan code with Snyk and archive if secure
 on: push
 jobs:
   security:
@@ -7,7 +7,6 @@ jobs:
       - uses: actions/checkout@master
       - name: Run Snyk to check for vulnerabilities
         uses: snyk/actions/node@master
-        continue-on-error: true # To make sure that SARIF upload gets called
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -17,3 +16,13 @@ jobs:
         uses: github/codeql-action/upload-sarif@v2
         with:
           sarif_file: snyk.sarif
+      - name: Archive code if secure
+        uses: TheDoctor0/zip-release@0.7.5
+        with:
+          filename: 'security-threats.zip'
+          exclusions: '*.git* *.sarif'
+      - name: Upload ZIP as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-threats-zip
+          path: security-threats.zip
